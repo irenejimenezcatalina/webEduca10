@@ -841,6 +841,10 @@ h3 {
   gap: clamp(18px, 3vw, 30px);
 }
 
+.upcoming-workshops__grid--single {
+  grid-template-columns: minmax(0, 390px);
+}
+
 .upcoming-workshops__grid figure {
   margin: 0;
   padding: 9px;
