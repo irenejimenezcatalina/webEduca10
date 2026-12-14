@@ -844,6 +844,38 @@ h3 {
   border-radius: calc(var(--radius-lg) - 10px);
 }
 
+.reinforcement-posters-section {
+  background: var(--paper-deep);
+}
+
+.reinforcement-posters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 480px));
+  justify-content: center;
+  gap: clamp(18px, 3vw, 30px);
+}
+
+.reinforcement-posters figure {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+}
+
+.reinforcement-posters img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-lg) - 10px);
+}
+
+@media (max-width: 700px) {
+  .reinforcement-posters {
+    grid-template-columns: minmax(0, 520px);
+  }
+}
+
 .glp-showcase__poster {
   margin-top: clamp(32px, 5vw, 56px);
   margin-bottom: clamp(38px, 6vw, 68px);
