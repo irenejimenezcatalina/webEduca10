@@ -804,6 +804,26 @@ h3 {
   background: var(--paper-deep);
 }
 
+.england-summer-poster-section {
+  background: var(--paper-deep);
+}
+
+.england-summer-poster {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+}
+
+.england-summer-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-lg) - 10px);
+}
+
 .england-summer-video {
   width: min(100%, 980px);
   margin-inline: auto;
