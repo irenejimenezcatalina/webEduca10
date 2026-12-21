@@ -422,6 +422,20 @@ h3 {
   display: none;
 }
 
+.holiday-banner {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #f9f4e9;
+  line-height: 0;
+}
+
+.holiday-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .home-social-bar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
   color: var(--white);
