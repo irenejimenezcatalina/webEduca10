@@ -470,11 +470,18 @@
 
   function renderHome() {
     const ticker = ["Inglés", "Refuerzo escolar", "Técnicas de estudio", "Musibaby", "Escuela de verano"].map((item) => `<span>${item}</span>`).join("");
+    const januarySlides = [
+      { src: "assets/images/carrusel-enero-mates-lectoescritura.jpeg", alt: "Mates Divertidas y Lectoescritura Peques: reserva de plazas para enero", href: "/refuerzo-escolar" },
+      { src: "assets/images/carrusel-enero-ingles.jpeg", alt: "Clases de inglés para niños desde los 3 años y preparación Cambridge", href: "/ingles" },
+      { src: "assets/images/carrusel-enero-refuerzo-escolar.jpeg", alt: "Refuerzo Escolar: inscripciones abiertas para enero", href: "/refuerzo-escolar" }
+    ];
+    const januaryCarousel = `<section class="home-promo section section--compact" aria-labelledby="home-promo-title"><div class="container"><div class="section-heading home-promo__heading"><div><p class="eyebrow">Inscripciones de enero</p><h2 id="home-promo-title">Empieza el año aprendiendo y avanzando</h2></div><p class="lead">Descubre nuestras propuestas y reserva tu plaza.</p></div><div class="promo-carousel" data-carousel aria-roledescription="carrusel" aria-label="Programas e inscripciones de enero"><div class="promo-carousel__viewport">${januarySlides.map((slide, index) => `<article class="promo-carousel__slide${index === 0 ? " is-active" : ""}" data-carousel-slide aria-hidden="${index === 0 ? "false" : "true"}"><a href="${slide.href}"><img src="${slide.src}" alt="${slide.alt}" ${index === 0 ? 'loading="eager"' : 'loading="lazy"'} width="1200" height="1344"></a></article>`).join("")}</div><button class="promo-carousel__arrow promo-carousel__arrow--prev" type="button" data-carousel-prev aria-label="Ver cartel anterior">${icons.arrow}</button><button class="promo-carousel__arrow promo-carousel__arrow--next" type="button" data-carousel-next aria-label="Ver cartel siguiente">${icons.arrow}</button><div class="promo-carousel__dots" role="group" aria-label="Elegir cartel">${januarySlides.map((slide, index) => `<button type="button" data-carousel-dot="${index}" class="${index === 0 ? "is-active" : ""}" aria-label="Mostrar cartel ${index + 1}" aria-current="${index === 0 ? "true" : "false"}"></button>`).join("")}</div><p class="sr-only" aria-live="polite" data-carousel-status>Cartel 1 de ${januarySlides.length}</p></div></div></section>`;
     return `
       ${renderHomeSocialBar()}
       <section class="hero"><div class="container hero__grid hero__grid--single">
         <div class="hero__copy"><p class="eyebrow">Centro multidisciplinar de aprendizaje</p><h1>Aprender para <span class="word-accent">disfrutar</span></h1><p class="lead">Ayudamos a cada alumno a ganar confianza, conocer sus fortalezas y convertir el aprendizaje en una experiencia educativa, creativa y divertida.</p><div class="button-row"><a class="button button--aqua" href="/contacto">Cuéntanos qué necesitas ${icons.arrow}</a><a class="button button--outline" href="#programas">Ver programas</a></div><div class="hero__meta"><span>Calidad</span><span>Cercanía</span><span>Profesionalidad</span></div></div>
       </div></section>
+      ${januaryCarousel}
       <div class="ticker" aria-hidden="true"><div class="ticker__track"><div class="ticker__group">${ticker}</div><div class="ticker__group">${ticker}</div></div></div>
       <section class="section" id="programas"><div class="container"><div class="section-heading"><div><p class="eyebrow">Nuestra oferta educativa</p><h2>Diferentes disciplinas en un mismo centro</h2></div><p class="lead">Unificamos clases, talleres y actividades en las mismas instalaciones para ofrecer más comodidad y continuidad a las familias.</p></div>
         <div class="card-grid">
@@ -669,6 +676,52 @@
     elements.forEach((element) => observer.observe(element));
   }
 
+  function setupPromoCarousel() {
+    const carousel = document.querySelector("[data-carousel]");
+    if (!carousel) return;
+
+    const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
+    const dots = [...carousel.querySelectorAll("[data-carousel-dot]")];
+    const status = carousel.querySelector("[data-carousel-status]");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let activeIndex = 0;
+    let timer = null;
+
+    const showSlide = (nextIndex, announce = true) => {
+      activeIndex = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, index) => {
+        const active = index === activeIndex;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.querySelector("a").tabIndex = active ? 0 : -1;
+      });
+      dots.forEach((dot, index) => {
+        const active = index === activeIndex;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-current", String(active));
+      });
+      if (announce) status.textContent = `Cartel ${activeIndex + 1} de ${slides.length}`;
+    };
+
+    const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
+    const start = () => {
+      stop();
+      if (!reducedMotion) timer = window.setInterval(() => showSlide(activeIndex + 1, false), 6000);
+    };
+
+    carousel.querySelector("[data-carousel-prev]").addEventListener("click", () => { showSlide(activeIndex - 1); start(); });
+    carousel.querySelector("[data-carousel-next]").addEventListener("click", () => { showSlide(activeIndex + 1); start(); });
+    dots.forEach((dot, index) => dot.addEventListener("click", () => { showSlide(index); start(); }));
+    carousel.addEventListener("mouseenter", stop);
+    carousel.addEventListener("mouseleave", start);
+    carousel.addEventListener("focusin", stop);
+    carousel.addEventListener("focusout", (event) => { if (!carousel.contains(event.relatedTarget)) start(); });
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+
+    showSlide(0, false);
+    start();
+  }
+
   const titles = {
     inicio: "Educa10 · Centro de estudios y aprendizaje",
     "quienes-somos": "Quiénes somos · Educa10",
@@ -688,4 +741,6 @@
   setupNavigation();
   setupCookieBanner();
   setupReveals();
+  setupPromoCarousel();
 })();
+
