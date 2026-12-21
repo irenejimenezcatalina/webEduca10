@@ -706,7 +706,8 @@ h3 {
 }
 
 .promo-carousel__slide img {
-  object-fit: cover;
+  background: var(--white);
+  object-fit: contain;
 }
 
 .promo-carousel__arrow {
